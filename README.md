@@ -4,6 +4,8 @@ Site pessoal com o resumo do meu currículo como desenvolvedor, em português e 
 
 **Stack:** Vite + React + TypeScript, publicado no GitHub Pages.
 
+**Design:** estilo Minimalism & Swiss gerado com a skill UI UX Pro Max. Tema escuro e claro, fontes IBM Plex Sans e JetBrains Mono.
+
 ## Rodar localmente
 
 ```bash

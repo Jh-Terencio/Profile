@@ -10,6 +10,7 @@ export interface Experience {
   company: string
   period: Text
   bullets: Record<Lang, string[]>
+  tags: string[]
 }
 
 export const profile = {
@@ -37,6 +38,7 @@ export const experience: Experience[] = [
     role: { pt: 'Analista de Sistemas Full Stack', en: 'Full Stack Systems Analyst' },
     company: 'Banco BOCOM BBM',
     period: { pt: 'jul/2026 – atual', en: 'Jul 2026 – Present' },
+    tags: ['C#', '.NET', 'Entity Framework', 'React', 'SQL Server', 'Azure', 'Python', 'Snowflake'],
     bullets: {
       pt: [
         'Desenvolvo sistemas full stack para a área de controle de crédito, do levantamento de requisitos à produção, com C#/.NET, Entity Framework, React, SQL Server e Azure.',
@@ -56,6 +58,7 @@ export const experience: Experience[] = [
     role: { pt: 'Estagiário em Análise de Sistemas, Crédito', en: 'Systems Analyst Intern, Credit' },
     company: 'Banco BOCOM BBM',
     period: { pt: 'jan/2025 – jul/2026', en: 'Jan 2025 – Jul 2026' },
+    tags: ['C#', '.NET', 'Entity Framework', 'React', 'SQL Server', 'Python'],
     bullets: {
       pt: [
         'Desenvolvi full stack a calculadora de estágio, exigência regulatória do Banco Central: classifica mensalmente mais de 1.500 operações de crédito nos estágios de risco 1, 2 ou 3, base da provisão para perdas esperadas.',
@@ -71,6 +74,7 @@ export const experience: Experience[] = [
     role: { pt: 'Estagiário em Análise de Sistemas, Gerência de RPA', en: 'Systems Analyst Intern, RPA Team' },
     company: 'BNDES',
     period: { pt: 'nov/2023 – dez/2024', en: 'Nov 2023 – Dec 2024' },
+    tags: ['Python', 'Power Automate', 'SharePoint', 'Power BI', 'Power Query'],
     bullets: {
       pt: [
         'Automatizei em Python a busca de processos e o registro de andamentos no Projuris para o jurídico (com Power Automate e SharePoint): de 1 h por dia para 10 min.',
@@ -90,6 +94,7 @@ export const experience: Experience[] = [
     role: { pt: 'Estagiário de TI', en: 'IT Intern' },
     company: 'Centauro Engenharia',
     period: { pt: 'mai/2023 – nov/2023', en: 'May 2023 – Nov 2023' },
+    tags: ['PHP', 'JavaScript', 'WordPress'],
     bullets: {
       pt: ['Desenvolvi o portal de ordens de serviço (PHP, JavaScript, APIs) e o site institucional em WordPress; apoiei a infraestrutura de TI.'],
       en: ['Built the service-order portal (PHP, JavaScript, APIs) and the WordPress company website; supported IT infrastructure.'],
@@ -99,31 +104,13 @@ export const experience: Experience[] = [
     role: { pt: 'Membro da equipe WolfByte', en: 'WolfByte Team Member' },
     company: 'IEEE CEFET-RJ',
     period: { pt: 'mai/2022 – dez/2024', en: 'May 2022 – Dec 2024' },
+    tags: ['React', 'React Native', 'Docker', 'Figma'],
     bullets: {
       pt: ['Apps em React Native (Smart Garden, Buzz App) e site do ramo em React, com protótipos no Figma e back-end simulado em Docker.'],
       en: ['React Native apps (Smart Garden, Buzz App) and the branch website in React, with Figma prototypes and a Dockerized mock back end.'],
     },
   },
 ]
-
-export const academicProject = {
-  title: {
-    pt: 'TCC: Modelagem preditiva de internações respiratórias a partir de poluentes atmosféricos e variáveis meteorológicas',
-    en: 'Thesis: Predictive modeling of respiratory hospitalizations from air pollutants and weather variables',
-  },
-  badge: { pt: 'Nota máxima', en: 'Top grade' },
-  bullets: {
-    pt: [
-      'Pipeline em Python (coleta automatizada, séries temporais, engenharia de features) e modelo Random Forest com 38 variáveis, Optuna e validação walk-forward: erro médio de cerca de 20% no teste de 2018, contra 24% a 29% dos modelos de referência.',
-      'Aplicação em Streamlit com o mapa dos hospitais e das estações de monitoramento.',
-    ],
-    en: [
-      'Python pipeline (automated collection, time series, feature engineering) and a Random Forest model with 38 variables, Optuna and walk-forward validation: about 20% mean error on the 2018 test set, versus 24% to 29% for baseline models.',
-      'Streamlit app mapping hospitals and monitoring stations.',
-    ],
-  },
-  repo: 'https://github.com/AILAB-CEFET-RJ/qualiar',
-}
 
 export const education: { degree: Text; school: string; period: Text }[] = [
   {
@@ -152,12 +139,61 @@ export const learning: { now: Text; certifications: string[] } = {
   ],
 }
 
-export const skills: { area: Text; items: string | Text }[] = [
-  { area: { pt: 'Back-end', en: 'Back end' }, items: 'C#, .NET, Entity Framework, DDD' },
-  { area: { pt: 'Front-end', en: 'Front end' }, items: 'React, JavaScript, HTML/CSS, React Native' },
-  { area: { pt: 'Dados', en: 'Data' }, items: 'SQL Server, Snowflake, Python (ETL, pandas, scikit-learn), Power BI' },
-  { area: { pt: 'IA', en: 'AI' }, items: { pt: 'IA generativa, MCP, GitHub Copilot, Streamlit', en: 'Generative AI, MCP, GitHub Copilot, Streamlit' } },
-  { area: { pt: 'Cloud e ferramentas', en: 'Cloud & tools' }, items: 'Azure, Git, Docker, Camunda BPM' },
+export const skills: { area: Text; items: string[] }[] = [
+  { area: { pt: 'Back-end', en: 'Back end' }, items: ['C#', '.NET', 'Entity Framework', 'DDD'] },
+  { area: { pt: 'Front-end', en: 'Front end' }, items: ['React', 'TypeScript', 'JavaScript', 'HTML/CSS', 'React Native'] },
+  { area: { pt: 'Dados', en: 'Data' }, items: ['SQL Server', 'Snowflake', 'Python', 'pandas', 'scikit-learn', 'Power BI'] },
+  { area: { pt: 'IA', en: 'AI' }, items: ['LLMs', 'MCP', 'GitHub Copilot', 'Streamlit'] },
+  { area: { pt: 'Cloud e ferramentas', en: 'Cloud & tools' }, items: ['Azure', 'Git', 'Docker', 'Camunda BPM'] },
+]
+
+// Números de destaque no topo do site
+export const highlights: { value: string; label: Text }[] = [
+  { value: '3+', label: { pt: 'anos em instituições financeiras', en: 'years in financial institutions' } },
+  { value: '1.500+', label: { pt: 'operações de crédito classificadas por mês', en: 'credit operations classified monthly' } },
+  { value: '1 h → 10 min', label: { pt: 'por dia com o RPA do jurídico', en: 'a day with the legal RPA' } },
+  { value: '10', label: { pt: 'automações governadas no Power BI', en: 'automations governed in Power BI' } },
+]
+
+// Projetos em destaque
+export const projects: { title: Text; context: string; description: Text; tags: string[]; link?: string }[] = [
+  {
+    title: { pt: 'Calculadora de estágio', en: 'Credit stage calculator' },
+    context: 'BOCOM BBM',
+    description: {
+      pt: 'Sistema regulatório do Banco Central que classifica mais de 1.500 operações de crédito por mês nos estágios de risco 1, 2 ou 3, base da provisão para perdas esperadas.',
+      en: 'Central Bank regulatory system that classifies 1,500+ credit operations a month into risk stages 1, 2 or 3, the basis for expected-loss provisioning.',
+    },
+    tags: ['C#', '.NET', 'React', 'SQL Server', 'Python'],
+  },
+  {
+    title: { pt: 'QualiAr (TCC, nota máxima)', en: 'QualiAr (thesis, top grade)' },
+    context: 'CEFET/RJ',
+    description: {
+      pt: 'Previsão de internações respiratórias a partir de poluentes e clima: Random Forest com 38 variáveis, erro de cerca de 20% contra 24% a 29% dos modelos de referência, e app em Streamlit.',
+      en: 'Forecasts respiratory hospitalizations from pollutants and weather: Random Forest with 38 features, ~20% error versus 24% to 29% for baselines, plus a Streamlit app.',
+    },
+    tags: ['Python', 'scikit-learn', 'Optuna', 'Streamlit'],
+    link: 'https://github.com/AILAB-CEFET-RJ/qualiar',
+  },
+  {
+    title: { pt: 'RPA do jurídico', en: 'Legal department RPA' },
+    context: 'BNDES',
+    description: {
+      pt: 'Busca processos e registra andamentos no Projuris, com entrada via Power Automate e SharePoint. Reduziu 1 hora de trabalho manual por dia para 10 minutos.',
+      en: 'Searches lawsuits and logs updates in Projuris, fed by Power Automate and SharePoint. Cut 1 hour of daily manual work to 10 minutes.',
+    },
+    tags: ['Python', 'Power Automate', 'SharePoint'],
+  },
+  {
+    title: { pt: 'Painel de métricas dos RPAs', en: 'RPA metrics dashboard' },
+    context: 'BNDES',
+    description: {
+      pt: 'Painel no Power BI que consome a API do BMC Remedy via Power Query e apoia a governança de 10 automações do banco.',
+      en: 'Power BI dashboard consuming the BMC Remedy API via Power Query, supporting governance of the bank’s 10 automations.',
+    },
+    tags: ['Power BI', 'Power Query', 'REST API'],
+  },
 ]
 
 export const languages: Text = {
@@ -169,7 +205,15 @@ export const languages: Text = {
 export const ui = {
   about: { pt: 'Sobre', en: 'About' },
   experience: { pt: 'Experiência', en: 'Experience' },
-  project: { pt: 'Projeto acadêmico', en: 'Academic project' },
+  projects: { pt: 'Projetos', en: 'Projects' },
+  focusTitle: { pt: 'Foco atual', en: 'Current focus' },
+  available: { pt: 'Aberto a conversas', en: 'Open to conversations' },
+  menu: { pt: 'Abrir menu', en: 'Open menu' },
+  themeLight: { pt: 'Usar tema claro', en: 'Use light theme' },
+  themeDark: { pt: 'Usar tema escuro', en: 'Use dark theme' },
+  skip: { pt: 'Pular para o conteúdo', en: 'Skip to content' },
+  sendEmail: { pt: 'Enviar e-mail', en: 'Send email' },
+  viewCode: { pt: 'Ver código', en: 'View code' },
   education: { pt: 'Formação', en: 'Education' },
   skills: { pt: 'Competências', en: 'Skills' },
   languages: { pt: 'Idiomas', en: 'Languages' },
@@ -178,7 +222,6 @@ export const ui = {
     pt: 'Quer conversar sobre tecnologia, sistemas de crédito ou um projeto? Me chama.',
     en: 'Want to talk about tech, credit systems or a project? Get in touch.',
   },
-  repo: { pt: 'Repositório', en: 'Repository' },
   certifications: { pt: 'Certificados (Alura)', en: 'Certificates (Alura)' },
   switchTo: { pt: 'EN', en: 'PT' },
   switchLabel: { pt: 'Switch to English', en: 'Mudar para português' },
