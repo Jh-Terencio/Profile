@@ -19,6 +19,10 @@ export const profile = {
     pt: 'Analista de Sistemas Full Stack',
     en: 'Full Stack Systems Analyst',
   },
+  tagline: {
+    pt: 'Construo sistemas de crédito de ponta a ponta no BOCOM BBM e estudo como levar IA e agentes para dentro da arquitetura de software.',
+    en: 'I build credit systems end to end at BOCOM BBM and study how to bring AI and agents into software architecture.',
+  },
   stack: 'C# · .NET · React · SQL Server',
   focus: { pt: 'IA generativa e agentes', en: 'Generative AI and agents' },
   location: 'Rio de Janeiro, RJ',
@@ -164,7 +168,7 @@ export const projects: { title: Text; context: string; description: Text; tags: 
       pt: 'Sistema regulatório do Banco Central que classifica mais de 1.500 operações de crédito por mês nos estágios de risco 1, 2 ou 3, base da provisão para perdas esperadas.',
       en: 'Central Bank regulatory system that classifies 1,500+ credit operations a month into risk stages 1, 2 or 3, the basis for expected-loss provisioning.',
     },
-    tags: ['C#', '.NET', 'React', 'SQL Server', 'Python'],
+    tags: ['C#', '.NET', 'React', 'SQL Server', 'Snowflake'],
   },
   {
     title: { pt: 'QualiAr (TCC, nota máxima)', en: 'QualiAr (thesis, top grade)' },
@@ -196,6 +200,145 @@ export const projects: { title: Text; context: string; description: Text; tags: 
   },
 ]
 
+// Diagrama de arquitetura da calculadora de estágio (projeto em destaque).
+// x e y são a posição do centro de cada caixa, em % da área do desenho.
+export interface ArchNode {
+  id: string
+  x: number
+  y: number
+  name: Text
+  role: Text
+  tech: string[]
+}
+
+// Cada passo acende as caixas e ligações que ele percorre.
+export interface ArchStep {
+  title: Text
+  text: Text
+  nodes: string[]
+  edges: [string, string][]
+}
+
+const requestPath: [string, string][] = [
+  ['users', 'react'],
+  ['react', 'layer7'],
+  ['layer7', 'api'],
+]
+
+export const architecture: { nodes: ArchNode[]; edges: [string, string][]; steps: ArchStep[] } = {
+  nodes: [
+    {
+      id: 'users', x: 50, y: 9,
+      name: { pt: 'Área de crédito', en: 'Credit team' },
+      role: {
+        pt: 'Importa a planilha do mês, escolhe a data de referência, dispara o cálculo e baixa o resultado com o estágio de cada operação.',
+        en: 'Uploads the monthly spreadsheet, picks the reference date, runs the calculation and downloads each operation’s stage.',
+      },
+      tech: [],
+    },
+    {
+      id: 'sheet', x: 16, y: 29,
+      name: { pt: 'Planilha de entrada', en: 'Input spreadsheet' },
+      role: {
+        pt: 'Preparada pela área de negócio com as operações do mês. É o ponto de partida de cada cálculo.',
+        en: 'Prepared by the business team with the month’s operations. Every calculation starts from it.',
+      },
+      tech: ['Excel'],
+    },
+    {
+      id: 'react', x: 50, y: 29,
+      name: { pt: 'Front-end React', en: 'React front end' },
+      role: {
+        pt: 'Duas telas: a de importação da planilha e a de cálculo, onde a área pesquisa a data de referência, calcula e baixa o resultado.',
+        en: 'Two screens: one to upload the spreadsheet and one to search the reference date, run the calculation and download the result.',
+      },
+      tech: ['React', 'TypeScript'],
+    },
+    {
+      id: 'layer7', x: 50, y: 49,
+      name: { pt: 'Gateway Layer7', en: 'Layer7 gateway' },
+      role: {
+        pt: 'Toda chamada do front passa por ele antes de chegar à API, que fica protegida atrás do gateway.',
+        en: 'Every call from the front end goes through it before reaching the API, which sits protected behind the gateway.',
+      },
+      tech: ['Layer7'],
+    },
+    {
+      id: 'api', x: 50, y: 69,
+      name: { pt: 'API .NET', en: '.NET API' },
+      role: {
+        pt: 'Recebe a planilha, grava as operações, lista as datas que podem ser calculadas e aplica as regras que classificam cada operação no estágio 1, 2 ou 3.',
+        en: 'Receives the spreadsheet, stores the operations, lists the dates ready to calculate and applies the rules that place each operation in stage 1, 2 or 3.',
+      },
+      tech: ['C#', '.NET', 'Entity Framework'],
+    },
+    {
+      id: 'sql', x: 24, y: 90,
+      name: { pt: 'SQL Server', en: 'SQL Server' },
+      role: {
+        pt: 'Guarda as operações importadas por data de referência e o resultado de cada cálculo, o que deixa o processo auditável.',
+        en: 'Stores imported operations by reference date and the result of every calculation, which makes the process auditable.',
+      },
+      tech: ['SQL Server'],
+    },
+    {
+      id: 'snowflake', x: 76, y: 90,
+      name: { pt: 'Snowflake', en: 'Snowflake' },
+      role: {
+        pt: 'Fonte dos dados complementares que não vêm na planilha e entram como insumo no cálculo.',
+        en: 'Source of the extra data that is not in the spreadsheet and feeds the calculation.',
+      },
+      tech: ['Snowflake'],
+    },
+  ],
+  edges: [
+    ['users', 'react'],
+    ['sheet', 'react'],
+    ['react', 'layer7'],
+    ['layer7', 'api'],
+    ['api', 'sql'],
+    ['api', 'snowflake'],
+  ],
+  steps: [
+    {
+      title: { pt: 'Importar a planilha', en: 'Upload the spreadsheet' },
+      text: {
+        pt: 'A área envia a planilha do mês pela tela de importação. A API recebe o arquivo pelo gateway e grava as operações no SQL Server com a data de referência.',
+        en: 'The team uploads the month’s spreadsheet on the import screen. The API receives it through the gateway and stores the operations in SQL Server with their reference date.',
+      },
+      nodes: ['users', 'sheet', 'react', 'layer7', 'api', 'sql'],
+      edges: [...requestPath, ['sheet', 'react'], ['api', 'sql']],
+    },
+    {
+      title: { pt: 'Escolher a data', en: 'Pick the date' },
+      text: {
+        pt: 'Na tela de cálculo, a área pesquisa uma data de referência e o sistema lista as datas importadas que já podem ser calculadas.',
+        en: 'On the calculation screen, the team searches a reference date and the system lists the imported dates ready to calculate.',
+      },
+      nodes: ['users', 'react', 'layer7', 'api', 'sql'],
+      edges: [...requestPath, ['api', 'sql']],
+    },
+    {
+      title: { pt: 'Calcular', en: 'Calculate' },
+      text: {
+        pt: 'A API busca no SQL Server as operações daquela data, completa com dados do Snowflake que não vieram na planilha e classifica cada operação no estágio 1, 2 ou 3.',
+        en: 'The API pulls that date’s operations from SQL Server, fills in data from Snowflake that the spreadsheet lacks and places each operation in stage 1, 2 or 3.',
+      },
+      nodes: ['users', 'react', 'layer7', 'api', 'sql', 'snowflake'],
+      edges: [...requestPath, ['api', 'sql'], ['api', 'snowflake']],
+    },
+    {
+      title: { pt: 'Baixar o resultado', en: 'Download the result' },
+      text: {
+        pt: 'O resultado fica gravado, e a área baixa um arquivo com o estágio de cada operação, que serve de base para a provisão.',
+        en: 'The result is stored, and the team downloads a file with each operation’s stage, the basis for provisioning.',
+      },
+      nodes: ['users', 'react', 'layer7', 'api', 'sql'],
+      edges: [...requestPath, ['api', 'sql']],
+    },
+  ],
+}
+
 export const languages: Text = {
   pt: 'Português nativo · Inglês fluente (profissional) · Espanhol básico',
   en: 'Portuguese (native) · English (full professional) · Spanish (limited working)',
@@ -223,6 +366,28 @@ export const ui = {
     en: 'Want to talk about tech, credit systems or a project? Get in touch.',
   },
   certifications: { pt: 'Certificados (Alura)', en: 'Certificates (Alura)' },
+  focus: { pt: 'Hoje', en: 'Right now' },
+  featured: { pt: 'Projeto em destaque', en: 'Featured project' },
+  diagramHint: {
+    pt: 'Escolha uma etapa ou uma parte do sistema.',
+    en: 'Pick a step or a part of the system.',
+  },
+  howItWorks: { pt: 'Como funciona', en: 'How it works' },
+  diagramLabel: { pt: 'Arquitetura da calculadora de estágio', en: 'Stage calculator architecture' },
+  otherProjects: { pt: 'Outros projetos', en: 'Other projects' },
+  goTo: { pt: 'Ir para…', en: 'Go to…' },
+  palettePlaceholder: { pt: 'Digite uma seção ou ação', en: 'Type a section or action' },
+  paletteLabel: { pt: 'Navegação rápida', en: 'Quick navigation' },
+  noResults: { pt: 'Nada encontrado. Tente “projetos” ou “e-mail”.', en: 'Nothing found. Try “projects” or “email”.' },
+  copyEmail: { pt: 'Copiar e-mail', en: 'Copy email' },
+  close: { pt: 'Fechar', en: 'Close' },
+  closePalette: { pt: 'Fechar navegação rápida', en: 'Close quick navigation' },
+  emailCopied: { pt: 'E-mail copiado', en: 'Email copied' },
+  openLinkedin: { pt: 'Abrir LinkedIn', en: 'Open LinkedIn' },
+  openGithub: { pt: 'Abrir GitHub', en: 'Open GitHub' },
+  section: { pt: 'Seção', en: 'Section' },
+  action: { pt: 'Ação', en: 'Action' },
+  builtWith: { pt: 'Feito com Vite, React e TypeScript.', en: 'Built with Vite, React and TypeScript.' },
   switchTo: { pt: 'EN', en: 'PT' },
   switchLabel: { pt: 'Switch to English', en: 'Mudar para português' },
 } satisfies Record<string, Text>

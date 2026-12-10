@@ -4,7 +4,7 @@ Site pessoal com o resumo do meu currículo como desenvolvedor, em português e 
 
 **Stack:** Vite + React + TypeScript, publicado no GitHub Pages.
 
-**Design:** estilo Minimalism & Swiss gerado com a skill UI UX Pro Max. Tema escuro e claro, fontes IBM Plex Sans e JetBrains Mono.
+**Design:** conceito "planta de arquiteto": layout em duas colunas com navegação lateral, diagrama interativo da arquitetura da calculadora de estágio e navegação rápida com Ctrl+K. Tema escuro e claro, fonte Archivo.
 
 ## Rodar localmente
 
@@ -15,7 +15,7 @@ npm run dev
 
 ## Atualizar o conteúdo
 
-Todo o texto do site (PT e EN) fica em [`src/data/resume.ts`](src/data/resume.ts). Para atualizar o currículo, edite só esse arquivo.
+Todo o texto do site (PT e EN) fica em [`src/data/resume.ts`](src/data/resume.ts). Para atualizar o currículo, edite só esse arquivo. O diagrama da calculadora também fica lá, em `architecture` (caixas, ligações e passos).
 
 ## Deploy
 

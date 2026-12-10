@@ -1,33 +1,25 @@
-import { useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { ArchitectureDiagram } from './components/ArchitectureDiagram'
+import { CommandPalette, type Command } from './components/CommandPalette'
 import { Icon } from './components/Icon'
 import { Section } from './components/Section'
-import { Tags } from './components/Tags'
 import {
   education,
   experience,
-  highlights,
   languages,
   learning,
   profile,
   projects,
   skills,
   ui,
-  type Experience,
   type Lang,
 } from './data/resume'
+import { useActiveSection } from './hooks/useActiveSection'
 import { useLang } from './hooks/useLang'
-import { useReveal } from './hooks/useReveal'
 import { useTheme } from './hooks/useTheme'
 
 const YEAR = new Date().getFullYear()
-
-// Agrupa cargos consecutivos da mesma empresa (ex.: estágio e efetivação no BOCOM BBM)
-const companies = experience.reduce<{ company: string; roles: Experience[] }[]>((acc, job) => {
-  const last = acc.at(-1)
-  if (last && last.company === job.company) last.roles.push(job)
-  else acc.push({ company: job.company, roles: [job] })
-  return acc
-}, [])
+const IS_MAC = /Mac|iPhone|iPad/.test(navigator.userAgent)
 
 const nav = [
   ['sobre', ui.about],
@@ -35,194 +27,268 @@ const nav = [
   ['projetos', ui.projects],
   ['competencias', ui.skills],
   ['formacao', ui.education],
-  ['contato', ui.contact],
 ] as const
+const navIds = nav.map(([id]) => id)
+
+// O primeiro projeto da lista ganha o destaque com o diagrama de arquitetura
+const [featured, ...otherProjects] = projects
+
+function goTo(id: string) {
+  const el = document.getElementById(id)
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+  el?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' })
+  el?.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true })
+}
 
 export default function App() {
   const { lang, toggle: toggleLang } = useLang()
   const { theme, toggle: toggleTheme } = useTheme()
-  const [menuOpen, setMenuOpen] = useState(false)
-  useReveal()
+  const active = useActiveSection(navIds)
+  const [paletteOpen, setPaletteOpen] = useState(false)
+  const [toast, setToast] = useState('')
   const t = (text: Record<Lang, string>) => text[lang]
+
+  const copyEmail = useCallback(async () => {
+    try {
+      await navigator.clipboard.writeText(profile.links.email)
+      setToast(ui.emailCopied[lang])
+    } catch {
+      window.location.href = `mailto:${profile.links.email}`
+    }
+  }, [lang])
+
+  useEffect(() => {
+    if (!toast) return
+    const id = setTimeout(() => setToast(''), 3500)
+    return () => clearTimeout(id)
+  }, [toast])
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key.toLowerCase() === 'k' && (e.metaKey || e.ctrlKey)) {
+        e.preventDefault()
+        setPaletteOpen((o) => !o)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
+  const commands = useMemo<Command[]>(
+    () => [
+      ...nav.map(([id, label]) => ({
+        id,
+        label: label[lang],
+        group: ui.section[lang],
+        keywords: `${label.pt} ${label.en}`,
+        run: () => goTo(id),
+      })),
+      { id: 'email', label: ui.copyEmail[lang], group: ui.action[lang], keywords: 'email e-mail contato contact', run: copyEmail },
+      { id: 'linkedin', label: ui.openLinkedin[lang], group: ui.action[lang], run: () => window.open(profile.links.linkedin, '_blank', 'noopener') },
+      { id: 'github', label: ui.openGithub[lang], group: ui.action[lang], keywords: 'codigo code', run: () => window.open(profile.links.github, '_blank', 'noopener') },
+      {
+        id: 'theme',
+        label: theme === 'dark' ? ui.themeLight[lang] : ui.themeDark[lang],
+        group: ui.action[lang],
+        keywords: 'tema theme claro escuro light dark',
+        run: toggleTheme,
+      },
+      { id: 'lang', label: ui.switchLabel[lang], group: ui.action[lang], keywords: 'idioma language english portugues', run: toggleLang },
+    ],
+    [lang, theme, copyEmail, toggleTheme, toggleLang],
+  )
 
   return (
     <>
       <a className="skip-link" href="#conteudo">{t(ui.skip)}</a>
 
-      <header className="topbar">
-        <nav className="container topbar-inner" aria-label="Principal">
-          <a href="#" className="brand" aria-label={profile.name}>
-            <span className="brand-mark">JT</span>
-          </a>
-          <ul id="menu" className={`nav-links${menuOpen ? ' open' : ''}`}>
-            {nav.map(([id, label]) => (
-              <li key={id}>
-                <a href={`#${id}`} onClick={() => setMenuOpen(false)}>{t(label)}</a>
-              </li>
-            ))}
-          </ul>
-          <div className="topbar-actions">
-            <button className="icon-btn lang-btn" onClick={toggleLang} aria-label={t(ui.switchLabel)}>
-              {t(ui.switchTo)}
-            </button>
-            <button
-              className="icon-btn"
-              onClick={toggleTheme}
-              aria-label={theme === 'dark' ? t(ui.themeLight) : t(ui.themeDark)}
-            >
-              <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
-            </button>
-            <button
-              className="icon-btn menu-btn"
-              onClick={() => setMenuOpen((o) => !o)}
-              aria-expanded={menuOpen}
-              aria-controls="menu"
-              aria-label={t(ui.menu)}
-            >
-              <Icon name={menuOpen ? 'close' : 'menu'} />
+      <div className="layout">
+        <header className="sidebar">
+          <div>
+            <p className="status">
+              <span className="status-dot" aria-hidden="true" />
+              {t(ui.available)}
+            </p>
+            <h1 className="name">{profile.name}</h1>
+            <p className="headline">{t(profile.headline)}</p>
+            <p className="tagline">{t(profile.tagline)}</p>
+
+            <nav className="nav" aria-label={lang === 'pt' ? 'Seções' : 'Sections'}>
+              <ul>
+                {nav.map(([id, label]) => (
+                  <li key={id}>
+                    <a href={`#${id}`} aria-current={active === id ? 'true' : undefined}>
+                      {t(label)}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+
+            <button className="palette-trigger" onClick={() => setPaletteOpen(true)}>
+              <span>{t(ui.goTo)}</span>
+              <kbd>{IS_MAC ? '⌘' : 'Ctrl'} K</kbd>
             </button>
           </div>
-        </nav>
-      </header>
 
-      <main id="conteudo" className="container">
-        <section className="hero">
-          <p className="status">
-            <span className="status-dot" aria-hidden="true" />
-            {t(ui.available)}
-          </p>
-          <h1>{profile.name}</h1>
-          <p className="headline">{t(profile.headline)}</p>
-          <p className="stackline">
-            {profile.stack} <span aria-hidden="true">/</span> {t(profile.focus)}
-          </p>
-          <p className="location">
-            <Icon name="pin" size={16} /> {profile.location}
-          </p>
-          <div className="actions">
-            <a className="btn primary" href={`mailto:${profile.links.email}`}>
-              <Icon name="mail" /> {t(ui.sendEmail)}
-            </a>
-            <a className="btn" href={profile.links.linkedin} target="_blank" rel="noreferrer">
-              <Icon name="linkedin" /> LinkedIn
-            </a>
-            <a className="btn" href={profile.links.github} target="_blank" rel="noreferrer">
-              <Icon name="github" /> GitHub
-            </a>
+          <div className="sidebar-foot">
+            <div className="links">
+              <a href={profile.links.github} target="_blank" rel="noreferrer" aria-label="GitHub">
+                <Icon name="github" size={20} />
+              </a>
+              <a href={profile.links.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn">
+                <Icon name="linkedin" size={20} />
+              </a>
+              <a href={`mailto:${profile.links.email}`} aria-label={t(ui.sendEmail)}>
+                <Icon name="mail" size={20} />
+              </a>
+            </div>
+            <div className="toggles">
+              <button className="toggle" onClick={toggleLang} aria-label={t(ui.switchLabel)}>
+                {t(ui.switchTo)}
+              </button>
+              <button
+                className="toggle"
+                onClick={toggleTheme}
+                aria-label={theme === 'dark' ? t(ui.themeLight) : t(ui.themeDark)}
+              >
+                <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
+              </button>
+            </div>
           </div>
+        </header>
 
-          <dl className="stats">
-            {highlights.map((h) => (
-              <div key={h.value} className="stat">
-                <dt>{t(h.label)}</dt>
-                <dd>{h.value}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-
-        <Section id="sobre" index="01" title={t(ui.about)}>
-          <div className="about">
+        <main id="conteudo" className="content">
+          <Section id="sobre" title={t(ui.about)}>
             <p className="lead">{t(profile.summary)}</p>
-            <aside className="card focus-card">
-              <h3><Icon name="sparkles" /> {t(ui.focusTitle)}</h3>
-              <p>{t(learning.now)}</p>
-              <p className="muted small">{t(languages)}</p>
-            </aside>
-          </div>
-        </Section>
+            <dl className="facts">
+              <div>
+                <dt>{t(ui.focus)}</dt>
+                <dd>{t(learning.now)}</dd>
+              </div>
+              <div>
+                <dt>{t(ui.languages)}</dt>
+                <dd>{t(languages)}</dd>
+              </div>
+              <div>
+                <dt>{lang === 'pt' ? 'Onde' : 'Based in'}</dt>
+                <dd>{profile.location}</dd>
+              </div>
+            </dl>
+          </Section>
 
-        <Section id="experiencia" index="02" title={t(ui.experience)}>
-          <ol className="timeline">
-            {companies.map(({ company, roles }) => (
-              <li key={company} className="company">
-                <h3 className="company-name">{company}</h3>
-                {roles.map((job) => (
-                  <article key={job.period.en} className="role">
-                    <div className="role-head">
-                      <h4>{t(job.role)}</h4>
-                      <span className="period">{t(job.period)}</span>
-                    </div>
+          <Section id="experiencia" title={t(ui.experience)}>
+            <ol className="jobs">
+              {experience.map((job) => (
+                <li key={job.period.en} className="row">
+                  <p className="period">{t(job.period)}</p>
+                  <div>
+                    <h3>
+                      {t(job.role)}
+                      <span className="company">{job.company}</span>
+                    </h3>
                     <ul className="bullets">
                       {job.bullets[lang].map((b) => (
                         <li key={b}>{b}</li>
                       ))}
                     </ul>
-                    <Tags items={job.tags} />
-                  </article>
-                ))}
-              </li>
-            ))}
-          </ol>
-        </Section>
+                    <p className="tech">{job.tags.join(', ')}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </Section>
 
-        <Section id="projetos" index="03" title={t(ui.projects)}>
-          <div className="grid">
-            {projects.map((p) => (
-              <article key={p.title.en} className="card project">
-                <p className="eyebrow">{p.context}</p>
-                <h3>{t(p.title)}</h3>
-                <p>{t(p.description)}</p>
-                <Tags items={p.tags} />
-                {p.link && (
-                  <a className="card-link" href={p.link} target="_blank" rel="noreferrer">
-                    {t(ui.viewCode)} <Icon name="arrowUpRight" size={16} />
-                  </a>
-                )}
-              </article>
-            ))}
-          </div>
-        </Section>
+          <Section id="projetos" title={t(ui.projects)}>
+            <article className="featured">
+              <p className="kicker">
+                {t(ui.featured)}, {featured.context}
+              </p>
+              <h3 className="featured-title">{t(featured.title)}</h3>
+              <p className="featured-text">{t(featured.description)}</p>
+              <ArchitectureDiagram lang={lang} />
+            </article>
 
-        <Section id="competencias" index="04" title={t(ui.skills)}>
-          <div className="grid skills">
-            {skills.map((s) => (
-              <div key={s.area.en} className="card skill">
-                <h3>{t(s.area)}</h3>
-                <Tags items={s.items} />
-              </div>
-            ))}
-          </div>
-        </Section>
+            <h3 className="subhead">{t(ui.otherProjects)}</h3>
+            <ul className="projects">
+              {otherProjects.map((p) => (
+                <li key={p.title.en} className="project">
+                  <h4>
+                    {p.link ? (
+                      <a href={p.link} target="_blank" rel="noreferrer">
+                        {t(p.title)}
+                        <Icon name="arrowUpRight" size={16} />
+                      </a>
+                    ) : (
+                      t(p.title)
+                    )}
+                    <span className="company">{p.context}</span>
+                  </h4>
+                  <p>{t(p.description)}</p>
+                  <p className="tech">{p.tags.join(', ')}</p>
+                </li>
+              ))}
+            </ul>
+          </Section>
 
-        <Section id="formacao" index="05" title={t(ui.education)}>
-          <ul className="edu-list">
-            {education.map((e) => (
-              <li key={e.school} className="edu">
-                <Icon name="graduation" size={20} />
-                <div>
-                  <h3>{t(e.degree)}</h3>
-                  <p className="muted">{e.school}</p>
+          <Section id="competencias" title={t(ui.skills)}>
+            <dl className="facts">
+              {skills.map((s) => (
+                <div key={s.area.en}>
+                  <dt>{t(s.area)}</dt>
+                  <dd>{s.items.join(', ')}</dd>
                 </div>
-                <span className="period">{t(e.period)}</span>
-              </li>
-            ))}
-          </ul>
-          <div className="certs">
-            <h3>{t(ui.certifications)}</h3>
-            <Tags items={learning.certifications} />
-          </div>
-        </Section>
+              ))}
+            </dl>
+          </Section>
 
-        <Section id="contato" index="06" title={t(ui.contact)}>
-          <div className="card contact">
-            <p className="lead">{t(ui.contactText)}</p>
-            <div className="actions">
-              <a className="btn primary" href={`mailto:${profile.links.email}`}>
+          <Section id="formacao" title={t(ui.education)}>
+            <ul className="jobs">
+              {education.map((e) => (
+                <li key={e.school} className="row">
+                  <p className="period">{t(e.period)}</p>
+                  <div>
+                    <h3>
+                      {t(e.degree)}
+                      <span className="company">{e.school}</span>
+                    </h3>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </Section>
+
+          <footer className="footer">
+            <p className="footer-cta">{t(ui.contactText)}</p>
+            <p className="footer-actions">
+              <a className="btn" href={`mailto:${profile.links.email}`}>
                 <Icon name="mail" /> {profile.links.email}
               </a>
-              <a className="btn" href={profile.links.linkedin} target="_blank" rel="noreferrer">
-                <Icon name="linkedin" /> LinkedIn
-              </a>
-            </div>
-          </div>
-        </Section>
-      </main>
+              <button className="btn ghost" onClick={copyEmail}>
+                {t(ui.copyEmail)}
+              </button>
+            </p>
+            <p className="fineprint">
+              © {YEAR} {profile.name}. {t(ui.builtWith)}
+            </p>
+          </footer>
+        </main>
+      </div>
 
-      <footer className="footer container">
-        <span>© {YEAR} {profile.name}</span>
-        <span className="mono">Vite · React · TypeScript</span>
-      </footer>
+      <CommandPalette
+        open={paletteOpen}
+        onClose={() => setPaletteOpen(false)}
+        commands={commands}
+        placeholder={t(ui.palettePlaceholder)}
+        label={t(ui.paletteLabel)}
+        empty={t(ui.noResults)}
+        closeLabel={t(ui.closePalette)}
+        closeText={t(ui.close)}
+      />
+
+      <div className={`toast${toast ? ' show' : ''}`} role="status" aria-live="polite">
+        {toast}
+      </div>
     </>
   )
 }
