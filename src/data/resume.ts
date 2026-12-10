@@ -122,8 +122,7 @@ export const academicProject = {
       'Streamlit app mapping hospitals and monitoring stations.',
     ],
   },
-  // TODO: colocar o link do repositório do TCC
-  repo: '',
+  repo: 'https://github.com/AILAB-CEFET-RJ/qualiar',
 }
 
 export const education: { degree: Text; school: string; period: Text }[] = [
