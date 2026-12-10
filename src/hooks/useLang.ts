@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { Lang } from './data/resume'
+import type { Lang } from '../data/resume'
 
 const KEY = 'lang'
 
