@@ -59,7 +59,7 @@ export default function App() {
 
   useEffect(() => {
     if (!toast) return
-    const id = setTimeout(() => setToast(''), 2200)
+    const id = setTimeout(() => setToast(''), 3500)
     return () => clearTimeout(id)
   }, [toast])
 
@@ -282,6 +282,8 @@ export default function App() {
         placeholder={t(ui.palettePlaceholder)}
         label={t(ui.paletteLabel)}
         empty={t(ui.noResults)}
+        closeLabel={t(ui.closePalette)}
+        closeText={t(ui.close)}
       />
 
       <div className={`toast${toast ? ' show' : ''}`} role="status" aria-live="polite">

@@ -20,6 +20,8 @@ interface PaletteProps {
   placeholder: string
   label: string
   empty: string
+  closeLabel: string
+  closeText: string
 }
 
 export function CommandPalette({ open, ...props }: PaletteProps) {
@@ -27,7 +29,7 @@ export function CommandPalette({ open, ...props }: PaletteProps) {
   return open ? <PaletteDialog {...props} /> : null
 }
 
-function PaletteDialog({ onClose, commands, placeholder, label, empty }: Omit<PaletteProps, 'open'>) {
+function PaletteDialog({ onClose, commands, placeholder, label, empty, closeLabel, closeText }: Omit<PaletteProps, 'open'>) {
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -66,8 +68,12 @@ function PaletteDialog({ onClose, commands, placeholder, label, empty }: Omit<Pa
       e.preventDefault()
       onClose()
     } else if (e.key === 'Tab') {
-      // Mantém o foco dentro da paleta
+      // Mantém o foco dentro da paleta, alternando entre a busca e o botão de fechar
       e.preventDefault()
+      const box = e.currentTarget as HTMLElement
+      const input = box.querySelector('input')
+      const close = box.querySelector<HTMLElement>('.palette-close')
+      ;(document.activeElement === input ? close : input)?.focus()
     }
   }
 
@@ -81,21 +87,26 @@ function PaletteDialog({ onClose, commands, placeholder, label, empty }: Omit<Pa
         onMouseDown={(e) => e.stopPropagation()}
         onKeyDown={onKeyDown}
       >
-        <input
-          ref={inputRef}
-          className="palette-input"
-          placeholder={placeholder}
-          value={query}
-          onChange={(e) => {
-            setQuery(e.target.value)
-            setActive(0)
-          }}
-          role="combobox"
-          aria-expanded="true"
-          aria-controls="palette-list"
-          aria-activedescendant={results[active] ? `cmd-${results[active].id}` : undefined}
-          aria-autocomplete="list"
-        />
+        <div className="palette-head">
+          <input
+            ref={inputRef}
+            className="palette-input"
+            placeholder={placeholder}
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value)
+              setActive(0)
+            }}
+            role="combobox"
+            aria-expanded="true"
+            aria-controls="palette-list"
+            aria-activedescendant={results[active] ? `cmd-${results[active].id}` : undefined}
+            aria-autocomplete="list"
+          />
+          <button className="palette-close" onClick={onClose} aria-label={closeLabel}>
+            {closeText}
+          </button>
+        </div>
         {results.length === 0 ? (
           <p className="palette-empty">{empty}</p>
         ) : (

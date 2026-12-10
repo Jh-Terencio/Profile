@@ -222,8 +222,8 @@ kbd {
 .steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .step {
   display: inline-flex; align-items: center; gap: 8px;
-  min-height: 40px; padding: 0 12px 0 6px;
-  border-radius: 6px; border: 1px solid var(--bp-line);
+  min-height: 44px; padding: 0 12px 0 8px;
+  border-radius: 6px; touch-action: manipulation; border: 1px solid var(--bp-line);
   background: transparent; color: var(--bp-text);
   font-size: 14px; font-weight: 600;
   transition: background-color 160ms var(--ease), color 160ms var(--ease), border-color 160ms var(--ease);
@@ -257,15 +257,15 @@ kbd {
 
 .node {
   position: absolute; transform: translate(-50%, -50%);
-  min-width: 128px; max-width: 30%;
-  padding: 10px 12px;
+  min-width: 128px; max-width: 30%; min-height: 44px;
+  padding: 10px 12px; touch-action: manipulation;
   border: 1.5px solid var(--bp-line); border-radius: 4px;
   background: var(--bp-deep); color: var(--bp-text);
   font-size: 14px; font-weight: 600; line-height: 1.25; text-align: center;
   transition: border-color 160ms var(--ease), background-color 160ms var(--ease), color 160ms var(--ease);
 }
 .node:hover { border-color: var(--bp-text); }
-.node.lit { border-color: var(--mark); }
+.node.lit { border-color: var(--mark); box-shadow: 0 0 0 1px var(--mark); }
 .node[aria-pressed='true'] { background: var(--mark); border-color: var(--mark); color: var(--on-mark); }
 
 .detail {
@@ -280,7 +280,7 @@ kbd {
 .detail h4 .step-n:empty { display: none; }
 .detail p { margin-top: 8px; font-size: 15px; line-height: 1.55; max-width: 62ch; }
 .detail-tech { color: rgb(234 242 250 / 0.75); }
-.detail-hint { color: rgb(234 242 250 / 0.6); font-size: 13px !important; }
+.detail-hint { color: rgb(234 242 250 / 0.75); font-size: 13px !important; }
 
 /* ---------- Outros projetos ---------- */
 .subhead { font-size: 15px; font-weight: 700; font-stretch: 115%; margin-bottom: 24px; }
@@ -321,8 +321,15 @@ kbd {
   animation: pop 140ms var(--ease);
 }
 @keyframes pop { from { opacity: 0; transform: translateY(-6px) scale(0.99); } }
+.palette-head { display: flex; align-items: center; border-bottom: 1px solid var(--rule); padding-right: 10px; }
+.palette-close {
+  min-width: 44px; height: 36px; padding: 0 10px; border-radius: 6px;
+  border: 1px solid var(--rule); background: transparent; color: var(--muted);
+  font-size: 13px; font-weight: 600;
+}
+.palette-close:hover { color: var(--heading); border-color: var(--muted); }
 .palette-input {
-  width: 100%; border: 0; border-bottom: 1px solid var(--rule);
+  flex: 1; min-width: 0; border: 0;
   padding: 18px 20px; background: transparent; color: var(--heading);
   font: inherit; font-size: 17px;
 }

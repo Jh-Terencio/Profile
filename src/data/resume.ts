@@ -380,6 +380,8 @@ export const ui = {
   paletteLabel: { pt: 'Navegação rápida', en: 'Quick navigation' },
   noResults: { pt: 'Nada encontrado. Tente “projetos” ou “e-mail”.', en: 'Nothing found. Try “projects” or “email”.' },
   copyEmail: { pt: 'Copiar e-mail', en: 'Copy email' },
+  close: { pt: 'Fechar', en: 'Close' },
+  closePalette: { pt: 'Fechar navegação rápida', en: 'Close quick navigation' },
   emailCopied: { pt: 'E-mail copiado', en: 'Email copied' },
   openLinkedin: { pt: 'Abrir LinkedIn', en: 'Open LinkedIn' },
   openGithub: { pt: 'Abrir GitHub', en: 'Open GitHub' },
